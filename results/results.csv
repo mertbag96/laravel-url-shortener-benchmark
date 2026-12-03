@@ -1,0 +1,9 @@
+app,scenario,rps,p50_ms,p90_ms,p99_ms,requests,ok_pct,peak_memory_mb
+PHP · 5 workers,Redirect /{slug},795,60.56,69.74,102.06,15948,100.0,197
+PHP · 5 workers,Dashboard /,589,84.12,88.45,113.37,11824,100.0,207
+PHP · 10 workers,Redirect /{slug},982,49.43,55.94,80.86,19691,100.0,346
+PHP · 10 workers,Dashboard /,675,70.46,88.53,120.09,13538,100.0,397
+Rust,Redirect /{slug},13217,2.64,4.49,11.54,265081,100.0,58
+Rust,Dashboard /,6181,6.72,9.35,33.72,124017,100.0,66
+Go,Redirect /{slug},10657,3.21,8.44,25.74,213456,100.0,48
+Go,Dashboard /,4402,9.43,18.24,46.21,88189,100.0,55

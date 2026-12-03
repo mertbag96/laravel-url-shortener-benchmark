@@ -1,0 +1,396 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+    .bx { display: grid; gap: var(--cds-gap-xl); max-width: 980px; font-variant-numeric: tabular-nums; }
+    .bx-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+    .bx-sub { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; }
+    .bx-take { font-size: var(--cds-font-size-heading); line-height: 1.45; margin: var(--cds-gap-md) 0 0; }
+    .bx-take b { font-weight: var(--cds-font-weight-medium); }
+    .bx-section { display: grid; gap: var(--cds-gap-md); }
+    .bx-section h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+    .bx-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+    .bx-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+    .bx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); min-width: 0; }
+    .bx-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+    .bx-chart { position: relative; min-height: 160px; }
+    .bx-chart svg { display: block; overflow: visible; }
+    .bx-chart .bx-ylab text, .bx-chart .bx-val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); }
+    .bx-chart .bx-val { fill: var(--color-fg-muted); }
+    .bx-chart .bx-axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: inherit; }
+    .bx-chart .bx-axis path, .bx-chart .bx-axis line { stroke: var(--cds-chart-axis); }
+    .bx-chart .bx-grid line { stroke: var(--cds-chart-grid); }
+    .bx-chart .bx-msg { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+    .bx-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+    .bx-tip span { color: var(--cds-text-secondary); }
+    .bx-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; padding: 0; list-style: none; }
+    .bx-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+    .bx-legend .bx-hollow { border: 2px solid var(--color-fg-muted); box-sizing: border-box; }
+    .bx-legend .bx-solid { background: var(--color-fg-muted); }
+    .bx-table-wrap { overflow-x: auto; }
+    .bx-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+    .bx-table th, .bx-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+    .bx-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+    .bx-table th:first-child, .bx-table td:first-child, .bx-table .bx-left { text-align: left; }
+    .bx details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+    .bx summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+    .bx details ul { padding-left: 1.2em; display: grid; gap: var(--cds-gap-xs); }
+    .bx details li { line-height: 1.5; }
+</style>
+
+<article class="bx" data-read lang="en">
+    <header id="intro">
+        <h1 class="bx-title">Laravel PHP vs Rust vs Go</h1>
+        <p class="bx-sub">The same URL shortener (Inertia + React, SQLite), built three times and load-tested in production mode on one Apple M4.</p>
+        <p class="bx-take">
+            On the redirect hot path, Rust handled
+            <b data-draw="ratio" data-source="ratios" data-field="rust_vs_php" data-row="0">—</b>× and Go
+            <b data-draw="ratio" data-source="ratios" data-field="go_vs_php" data-row="0">—</b>× the requests per second of PHP on Herd with 10 workers.
+            Rendering the dashboard, the gaps were
+            <b data-draw="ratio" data-source="ratios" data-field="rust_vs_php" data-row="1">—</b>× and
+            <b data-draw="ratio" data-source="ratios" data-field="go_vs_php" data-row="1">—</b>×, and Rust was ahead of Go by
+            <b data-draw="ratio" data-source="ratios" data-field="rust_vs_go_pct" data-row="0">—</b>% and
+            <b data-draw="ratio" data-source="ratios" data-field="rust_vs_go_pct" data-row="1">—</b>%.
+        </p>
+    </header>
+
+    <section class="bx-section" id="throughput">
+        <h2>Requests per second</h2>
+        <p class="bx-note">20 seconds at 50 concurrent connections after a 5-second warm-up. Every request returned the expected 302 or 200.</p>
+        <ul class="bx-legend" data-draw="legend"></ul>
+        <div class="bx-pair">
+            <div class="bx-card" id="rps-redirect-card">
+                <h3>Redirect <code>/{slug}</code>: one lookup, one insert, a 302</h3>
+                <div class="bx-chart dash-skeleton" data-draw="rps-redirect" data-source="results"></div>
+            </div>
+            <div class="bx-card" id="rps-dashboard-card">
+                <h3>Dashboard <code>/</code>: Inertia page with 10 links and click counts</h3>
+                <div class="bx-chart dash-skeleton" data-draw="rps-dashboard" data-source="results"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bx-section" id="latency">
+        <h2>Latency, median to 99th percentile</h2>
+        <p class="bx-note">Log scale. The line runs from the median request to the slowest 1%.</p>
+        <ul class="bx-legend">
+            <li><i class="bx-solid"></i>p50 (median)</li>
+            <li><i class="bx-hollow"></i>p99</li>
+        </ul>
+        <div class="bx-pair">
+            <div class="bx-card" id="latency-redirect-card">
+                <h3>Redirect <code>/{slug}</code></h3>
+                <div class="bx-chart dash-skeleton" data-draw="latency-redirect" data-source="results"></div>
+            </div>
+            <div class="bx-card" id="latency-dashboard-card">
+                <h3>Dashboard <code>/</code></h3>
+                <div class="bx-chart dash-skeleton" data-draw="latency-dashboard" data-source="results"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bx-section" id="memory">
+        <h2>Peak memory under load</h2>
+        <p class="bx-note">Resident memory of the server processes during the dashboard run. For PHP that is every PHP-FPM worker plus the master.</p>
+        <div class="bx-card" id="memory-card">
+            <div class="bx-chart dash-skeleton" data-draw="memory" data-source="results"></div>
+        </div>
+    </section>
+
+    <section class="bx-section" id="startup">
+        <h2>Startup and build size</h2>
+        <div class="bx-table-wrap">
+            <table class="bx-table" data-source="startup" data-row-key="app">
+                <thead>
+                    <tr>
+                        <th data-field="app">App</th>
+                        <th data-field="cold_start_ms">Cold start to first response (ms)</th>
+                        <th data-field="build_size_mb">Build size (MB)</th>
+                        <th data-field="build_artifact" class="bx-left">Measured</th>
+                    </tr>
+                </thead>
+                <tbody data-draw="startup-table"></tbody>
+            </table>
+        </div>
+        <p class="bx-note">PHP has no cold start here: PHP-FPM workers are already running, and each request boots the framework instead.</p>
+    </section>
+
+    <section class="bx-section" id="results">
+        <h2>All results</h2>
+        <div class="bx-table-wrap">
+            <table class="bx-table" data-source="results" data-row-key="app,scenario">
+                <thead>
+                    <tr>
+                        <th data-field="app">App</th>
+                        <th data-field="scenario">Scenario</th>
+                        <th data-field="rps">Req/s</th>
+                        <th data-field="p50_ms">p50 ms</th>
+                        <th data-field="p90_ms">p90 ms</th>
+                        <th data-field="p99_ms">p99 ms</th>
+                        <th data-field="requests">Requests</th>
+                        <th data-field="ok_pct">Expected status %</th>
+                        <th data-field="peak_memory_mb">Peak MB</th>
+                    </tr>
+                </thead>
+                <tbody data-draw="results-table"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <details id="method">
+        <summary>How it was measured, and what to keep in mind</summary>
+        <ul>
+            <li><strong>The apps.</strong> One spec, three implementations: Laravel 13.45 on PHP 8.5, Laravel for Rust 0.1.4 and Laravel for Go 0.1.0, each with Inertia 3, the same React pages and SQLite.</li>
+            <li><strong>Production mode.</strong> <code>APP_ENV=production</code>, <code>APP_DEBUG=false</code> and <code>LOG_LEVEL=error</code> for all three. PHP ran through Herd's nginx and PHP-FPM with OPcache on (no JIT) after <code>php artisan optimize</code>. Rust ran its release build and Go its compiled binary.</li>
+            <li><strong>Same data.</strong> 1,000 links and 100,000 clicks, generated from a fixed seed and loaded into each app's own schema. The database was restored to that snapshot before every scenario, and all three used SQLite in WAL mode.</li>
+            <li><strong>Load.</strong> oha 1.17 with keep-alive, 50 connections, a 5-second warm-up and a 20-second measured run. Redirects hit a random slug from <code>bench-000</code> to <code>bench-999</code>. The dashboard requests carried no cookie, so each one also started a session, stored in the database by all three apps.</li>
+            <li><strong>PHP workers.</strong> Herd's development pool allows 5 PHP-FPM workers. The 10-worker run used <code>pm = static</code> with 10 workers, one per core, and Herd's config was restored afterwards.</li>
+            <li><strong>Why PHP's ceiling is low.</strong> Every PHP-FPM request boots the framework. Laravel's bare health route reached only <b data-draw="cell" data-source="startup" data-field="framework_floor_rps" data-where="app=PHP">—</b> requests per second with 10 workers, so the redirect was already close to that ceiling. Laravel Octane keeps the app in memory between requests and was not tested.</li>
+            <li><strong>One machine.</strong> Apple M4 (10 cores, 16 GB), macOS 26.6. The load generator ran on the same machine, each configuration ran once, and a Rust dev server and Vite were idle in the background.</li>
+            <li><strong>Betas.</strong> Laravel for Rust and Laravel for Go are 0.x releases, announced on December 1, 2026. Their numbers may change as they mature.</li>
+        </ul>
+    </details>
+</article>
+
+<script>
+    const APPS = ['PHP · 5 workers', 'PHP · 10 workers', 'Rust', 'Go'];
+    const SCENARIOS = { redirect: 'Redirect /{slug}', dashboard: 'Dashboard /' };
+    const fmtInt = d3.format(',');
+
+    dash.calc('ratios', {
+        inputs: ['results'],
+        title: 'Speed-up over PHP',
+        description:
+            'Requests per second of Rust and Go divided by PHP with 10 PHP-FPM workers, and how far Rust is ahead of Go, for each scenario (row 0 redirect, row 1 dashboard).',
+        fn: (results) => {
+            if (!results.length) return [];
+            const rps = (app, scenario) => +results.find((r) => r.app === app && r.scenario === scenario).rps;
+            return [SCENARIOS.redirect, SCENARIOS.dashboard].map((scenario) => ({
+                scenario,
+                rust_vs_php: +(rps('Rust', scenario) / rps('PHP · 10 workers', scenario)).toFixed(1),
+                go_vs_php: +(rps('Go', scenario) / rps('PHP · 10 workers', scenario)).toFixed(1),
+                rust_vs_go_pct: Math.round((rps('Rust', scenario) / rps('Go', scenario) - 1) * 100),
+            }));
+        },
+    });
+
+    window.bxColor = (app) => dash.colors[APPS.indexOf(app) % dash.colors.length];
+
+    window.bxRows = (scenario) => {
+        const d = dash.data('results');
+        if (d.status !== 'ok') return { status: d.status, rows: [] };
+        const rows = APPS.map((app) => d.data.find((r) => r.app === app && r.scenario === scenario)).filter(Boolean);
+        return { status: 'ok', rows };
+    };
+
+    window.bxPending = (el, status) => {
+        if (status === 'loading') {
+            el.classList.add('dash-skeleton');
+            el.replaceChildren();
+            return true;
+        }
+        el.classList.remove('dash-skeleton');
+        if (status !== 'ok') {
+            const msg = document.createElement('div');
+            msg.className = 'bx-msg';
+            msg.textContent = status === 'error' ? 'The results could not be loaded.' : '—';
+            el.replaceChildren(msg);
+            return true;
+        }
+        return false;
+    };
+
+    window.bxTooltip = (el) => {
+        const tip = document.createElement('div');
+        tip.className = 'bx-tip';
+        tip.hidden = true;
+        el.appendChild(tip);
+        return {
+            show(event, title, lines) {
+                const strong = document.createElement('strong');
+                strong.textContent = title;
+                tip.replaceChildren(strong);
+                for (const [label, value] of lines) {
+                    const row = document.createElement('div');
+                    const span = document.createElement('span');
+                    span.textContent = label + ' ';
+                    row.append(span, value);
+                    tip.appendChild(row);
+                }
+                tip.hidden = false;
+                const [px, py] = d3.pointer(event, el);
+                const w = tip.offsetWidth;
+                const left = Math.min(Math.max(0, px + 12), el.clientWidth - w);
+                tip.style.left = left + 'px';
+                tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+            },
+            hide() {
+                tip.hidden = true;
+            },
+        };
+    };
+
+    window.bxLabels = (svg, rows, y, band) => {
+        const g = svg.append('g').attr('class', 'bx-ylab');
+        const texts = g
+            .selectAll('text')
+            .data(rows)
+            .join('text')
+            .text((d) => d.app)
+            .attr('y', (d) => y(d.app) + band / 2)
+            .attr('dy', '0.35em');
+        const width = d3.max(texts.nodes(), (n) => n.getComputedTextLength()) || 90;
+        texts.attr('x', width).attr('text-anchor', 'end');
+        return width + 12;
+    };
+
+    window.bxBars = (el, rows, key, format, label) => {
+        el.replaceChildren();
+        const width = Math.max(260, el.clientWidth);
+        const band = 26;
+        const top = 4;
+        const bottom = 26;
+        const height = top + rows.length * (band + 10) + bottom;
+        const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img').attr('aria-label', label);
+        const y = d3.scaleBand().domain(rows.map((d) => d.app)).range([top, height - bottom]).paddingInner(0.28);
+        const left = window.bxLabels(svg, rows, y, y.bandwidth());
+        const right = 64;
+        const x = d3.scaleLinear().domain([0, d3.max(rows, (d) => +d[key]) || 1]).nice().range([left, width - right]);
+        const ticks = Math.max(2, Math.floor((width - left - right) / 80));
+        svg.append('g').attr('class', 'bx-grid').selectAll('line').data(x.ticks(ticks)).join('line')
+            .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', top).attr('y2', height - bottom);
+        svg.append('g').attr('class', 'bx-axis').attr('transform', `translate(0,${height - bottom})`)
+            .call(d3.axisBottom(x).ticks(ticks).tickFormat(d3.format('~s')).tickSizeOuter(0));
+        const tip = window.bxTooltip(el);
+        svg.append('g').selectAll('rect').data(rows).join('rect')
+            .attr('x', left).attr('y', (d) => y(d.app)).attr('height', y.bandwidth())
+            .attr('width', (d) => Math.max(1, x(+d[key]) - left)).attr('rx', 3)
+            .style('fill', (d) => window.bxColor(d.app))
+            .on('pointermove', (event, d) => tip.show(event, d.app, [[label + ':', format(+d[key])]]))
+            .on('pointerleave', () => tip.hide());
+        svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'bx-val')
+            .attr('x', (d) => x(+d[key]) + 6).attr('y', (d) => y(d.app) + y.bandwidth() / 2).attr('dy', '0.35em')
+            .text((d) => format(+d[key]));
+    };
+
+    window.bxRange = (el, rows, label) => {
+        el.replaceChildren();
+        const width = Math.max(260, el.clientWidth);
+        const band = 26;
+        const top = 4;
+        const bottom = 26;
+        const height = top + rows.length * (band + 10) + bottom;
+        const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img').attr('aria-label', label);
+        const y = d3.scaleBand().domain(rows.map((d) => d.app)).range([top, height - bottom]).paddingInner(0.28);
+        const left = window.bxLabels(svg, rows, y, y.bandwidth());
+        const right = 96;
+        const lo = d3.min(rows, (d) => +d.p50_ms) * 0.8;
+        const hi = d3.max(rows, (d) => +d.p99_ms) * 1.15;
+        const x = d3.scaleLog().domain([lo, hi]).range([left, width - right]);
+        const tickValues = [1, 2, 5, 10, 20, 50, 100, 200, 500].filter((t) => t >= lo && t <= hi);
+        svg.append('g').attr('class', 'bx-grid').selectAll('line').data(tickValues).join('line')
+            .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', top).attr('y2', height - bottom);
+        svg.append('g').attr('class', 'bx-axis').attr('transform', `translate(0,${height - bottom})`)
+            .call(d3.axisBottom(x).tickValues(tickValues).tickFormat((d) => d + ' ms').tickSizeOuter(0));
+        const tip = window.bxTooltip(el);
+        const mid = (d) => y(d.app) + y.bandwidth() / 2;
+        const row = svg.append('g').selectAll('g').data(rows).join('g')
+            .on('pointermove', (event, d) => tip.show(event, d.app, [['p50:', d.p50_ms + ' ms'], ['p90:', d.p90_ms + ' ms'], ['p99:', d.p99_ms + ' ms']]))
+            .on('pointerleave', () => tip.hide());
+        row.append('rect').attr('x', left).attr('width', width - right - left).attr('y', (d) => y(d.app)).attr('height', y.bandwidth()).style('fill', 'transparent');
+        row.append('line').attr('x1', (d) => x(+d.p50_ms)).attr('x2', (d) => x(+d.p99_ms)).attr('y1', mid).attr('y2', mid)
+            .style('stroke', (d) => window.bxColor(d.app)).attr('stroke-width', 3).attr('stroke-linecap', 'round');
+        row.append('circle').attr('cx', (d) => x(+d.p50_ms)).attr('cy', mid).attr('r', 6).style('fill', (d) => window.bxColor(d.app));
+        row.append('circle').attr('cx', (d) => x(+d.p99_ms)).attr('cy', mid).attr('r', 5)
+            .style('fill', 'var(--color-bg)').style('stroke', (d) => window.bxColor(d.app)).attr('stroke-width', 2);
+        row.append('text').attr('class', 'bx-val').attr('x', (d) => x(+d.p99_ms) + 10).attr('y', mid).attr('dy', '0.35em')
+            .text((d) => `${d.p50_ms} → ${d.p99_ms}`);
+    };
+
+    dash.draw('legend', (el) => {
+        const items = APPS.map((app) => {
+            const li = document.createElement('li');
+            const dot = document.createElement('i');
+            dot.style.background = window.bxColor(app);
+            li.append(dot, app);
+            return li;
+        });
+        el.replaceChildren(...items);
+    });
+
+    for (const [name, scenario] of Object.entries(SCENARIOS)) {
+        dash.draw('rps-' + name, (el) => {
+            const { status, rows } = window.bxRows(scenario);
+            if (window.bxPending(el, status)) return;
+            window.bxBars(el, rows, 'rps', fmtInt, 'Requests per second');
+        });
+        dash.draw('latency-' + name, (el) => {
+            const { status, rows } = window.bxRows(scenario);
+            if (window.bxPending(el, status)) return;
+            window.bxRange(el, rows, 'Latency from p50 to p99 in milliseconds');
+        });
+    }
+
+    dash.draw('memory', (el) => {
+        const { status, rows } = window.bxRows(SCENARIOS.dashboard);
+        if (window.bxPending(el, status)) return;
+        window.bxBars(el, rows, 'peak_memory_mb', (v) => v + ' MB', 'Peak memory in MB');
+    });
+
+    dash.draw('ratio', (el) => {
+        const d = dash.data('ratios');
+        if (d.status !== 'ok') {
+            el.textContent = '—';
+            return;
+        }
+        const value = d.data[+el.dataset.row]?.[el.dataset.field];
+        el.textContent = value == null ? '—' : String(value);
+    });
+
+    dash.draw('cell', (el) => {
+        const d = dash.data(el.dataset.source);
+        const [field, value] = el.dataset.where.split('=');
+        const row = d.status === 'ok' ? d.data.find((r) => r[field] === decodeURIComponent(value)) : null;
+        el.textContent = row && row[el.dataset.field] ? fmtInt(+row[el.dataset.field]) : '—';
+    });
+
+    dash.draw('startup-table', (el) => {
+        const d = dash.data('startup');
+        if (d.status !== 'ok') {
+            el.replaceChildren();
+            return;
+        }
+        el.replaceChildren(
+            ...d.data.map((r) => {
+                const tr = document.createElement('tr');
+                const cells = [r.app, r.cold_start_ms ? fmtInt(+r.cold_start_ms) : 'n/a', fmtInt(+r.build_size_mb), r.build_artifact];
+                cells.forEach((text, i) => {
+                    const td = document.createElement('td');
+                    td.textContent = text;
+                    if (i === 3) td.className = 'bx-left';
+                    tr.appendChild(td);
+                });
+                return tr;
+            }),
+        );
+    });
+
+    dash.draw('results-table', (el) => {
+        const d = dash.data('results');
+        if (d.status !== 'ok') {
+            el.replaceChildren();
+            return;
+        }
+        el.replaceChildren(
+            ...d.data.map((r) => {
+                const tr = document.createElement('tr');
+                const cells = [r.app, r.scenario, fmtInt(+r.rps), r.p50_ms, r.p90_ms, r.p99_ms, fmtInt(+r.requests), r.ok_pct, r.peak_memory_mb];
+                for (const text of cells) {
+                    const td = document.createElement('td');
+                    td.textContent = text;
+                    tr.appendChild(td);
+                }
+                return tr;
+            }),
+        );
+    });
+</script>

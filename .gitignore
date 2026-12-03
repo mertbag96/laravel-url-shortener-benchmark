@@ -1,0 +1,14 @@
+# SQLite databases: rebuilt with dataset.py
+/db/
+/templates/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Local machine config backups
+/herd-backup/
+
+# Smoke runs and server logs
+/results/smoke-*
+/results/*.log
+/results/*.running

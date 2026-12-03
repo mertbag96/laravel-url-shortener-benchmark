@@ -1,0 +1,126 @@
+{
+  "php-stock": {
+    "cold_start_ms": null,
+    "redirect": {
+      "rps": 795,
+      "p50_ms": 60.56,
+      "p90_ms": 69.74,
+      "p99_ms": 102.06,
+      "success_rate": 100.0,
+      "expected_status_rate": 100.0,
+      "requests": 15948,
+      "status_codes": {
+        "302": 15948
+      },
+      "errors": {},
+      "peak_memory_mb": 197
+    },
+    "dashboard": {
+      "rps": 589,
+      "p50_ms": 84.12,
+      "p90_ms": 88.45,
+      "p99_ms": 113.37,
+      "success_rate": 100.0,
+      "expected_status_rate": 100.0,
+      "requests": 11824,
+      "status_codes": {
+        "200": 11824
+      },
+      "errors": {},
+      "peak_memory_mb": 207
+    }
+  },
+  "php-tuned": {
+    "cold_start_ms": null,
+    "redirect": {
+      "rps": 982,
+      "p50_ms": 49.43,
+      "p90_ms": 55.94,
+      "p99_ms": 80.86,
+      "success_rate": 100.0,
+      "expected_status_rate": 100.0,
+      "requests": 19691,
+      "status_codes": {
+        "302": 19691
+      },
+      "errors": {},
+      "peak_memory_mb": 346
+    },
+    "dashboard": {
+      "rps": 675,
+      "p50_ms": 70.46,
+      "p90_ms": 88.53,
+      "p99_ms": 120.09,
+      "success_rate": 100.0,
+      "expected_status_rate": 100.0,
+      "requests": 13538,
+      "status_codes": {
+        "200": 13538
+      },
+      "errors": {},
+      "peak_memory_mb": 397
+    }
+  },
+  "rust": {
+    "cold_start_ms": 90,
+    "redirect": {
+      "rps": 13217,
+      "p50_ms": 2.64,
+      "p90_ms": 4.49,
+      "p99_ms": 11.54,
+      "success_rate": 100.0,
+      "expected_status_rate": 100.0,
+      "requests": 265081,
+      "status_codes": {
+        "302": 265081
+      },
+      "errors": {},
+      "peak_memory_mb": 58
+    },
+    "dashboard": {
+      "rps": 6181,
+      "p50_ms": 6.72,
+      "p90_ms": 9.35,
+      "p99_ms": 33.72,
+      "success_rate": 100.0,
+      "expected_status_rate": 100.0,
+      "requests": 124017,
+      "status_codes": {
+        "200": 124017
+      },
+      "errors": {},
+      "peak_memory_mb": 66
+    }
+  },
+  "go": {
+    "cold_start_ms": 28,
+    "redirect": {
+      "rps": 10657,
+      "p50_ms": 3.21,
+      "p90_ms": 8.44,
+      "p99_ms": 25.74,
+      "success_rate": 100.0,
+      "expected_status_rate": 100.0,
+      "requests": 213456,
+      "status_codes": {
+        "302": 213456
+      },
+      "errors": {},
+      "peak_memory_mb": 48
+    },
+    "dashboard": {
+      "rps": 4402,
+      "p50_ms": 9.43,
+      "p90_ms": 18.24,
+      "p99_ms": 46.21,
+      "success_rate": 100.0,
+      "expected_status_rate": 100.0,
+      "requests": 88189,
+      "status_codes": {
+        "200": 88189
+      },
+      "errors": {},
+      "peak_memory_mb": 55
+    }
+  }
+}
