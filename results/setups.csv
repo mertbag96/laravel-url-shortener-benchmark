@@ -1,0 +1,8 @@
+setup,label,runs_on,cold_start_ms,size_mb,size_measured
+php-fpm,PHP-FPM,"Herd nginx + PHP-FPM, 10 static workers, OPcache",,184,vendor directory with dev dependencies
+php-fpm-jit,PHP-FPM + JIT,"Same, plus OPcache JIT (tracing, 128 MB)",,184,vendor directory with dev dependencies
+php-fpm-preload,PHP-FPM + preload,"Same, plus OPcache preloading of the framework",,184,vendor directory with dev dependencies
+octane-frankenphp,Octane FrankenPHP,"Laravel Octane, FrankenPHP 1.14 (PHP 8.6), 10 workers",522,381,vendor plus the 197 MB frankenphp binary
+octane-roadrunner,Octane RoadRunner,"Laravel Octane, RoadRunner 3.3, 10 workers",414,256,vendor plus the 72 MB rr binary
+rust,Rust,Laravel for Rust 0.1.4 release binary,63,58,release binary
+go,Go,Laravel for Go 0.1.0 binary,109,49,binary
