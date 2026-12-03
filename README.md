@@ -1,6 +1,6 @@
 # Laravel URL shortener benchmark
 
-Load tests for the three apps in `~/Herd`: `laravel-php-url-shortener`, `laravel-rust-url-shortener` and `laravel-go-url-shortener`.
+Load tests for three identical URL shortener apps: [laravel-php-url-shortener](https://github.com/mertbag96/laravel-php-url-shortener), [laravel-rust-url-shortener](https://github.com/mertbag96/laravel-rust-url-shortener) and [laravel-go-url-shortener](https://github.com/mertbag96/laravel-go-url-shortener). The scripts expect all four repos to sit side by side in one folder.
 
 ## Setups
 
