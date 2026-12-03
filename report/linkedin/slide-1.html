@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html, body { margin: 0; width: 1080px; height: 1350px; background: #ffffff; }
+body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #191919;
+       font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.slide { box-sizing: border-box; width: 1080px; height: 1350px; padding: 80px 80px 64px; display: flex; flex-direction: column; }
+.eyebrow { font-size: 26px; color: #5c5c5c; letter-spacing: 0.02em; display: flex; justify-content: space-between; }
+h1 { font-size: 60px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; margin: 28px 0 0; }
+.sub { font-size: 30px; line-height: 1.35; color: #5c5c5c; margin: 20px 0 0; }
+.chart { flex: 1; min-height: 0; margin-top: 44px; position: relative; }
+.chart svg { display: block; }
+svg text { font-family: inherit; }
+.note { font-size: 24px; line-height: 1.4; color: #5c5c5c; margin: 16px 0 28px; }
+.foot { border-top: 2px solid #e6e6e6; padding-top: 24px; font-size: 26px; color: #5c5c5c; display: flex; justify-content: space-between; gap: 24px; }
+.foot b { color: #191919; font-weight: 600; }
+</style></head><body><div class="slide">
+<div class="eyebrow"><span>Laravel PHP vs Rust vs Go</span><span>Apple M4 · median of 3 runs</span></div>
+<h1>Rust and Go served 14–16× as many redirects as PHP-FPM.</h1>
+<p class="sub">I built the same Laravel app in PHP, Rust and Go. Requests per second for <b style='color:#191919'>GET /{slug}</b> (look up, record the click, redirect) at 50 connections.</p>
+<div class="chart"><svg width="920" height="672" role="img"><text x="0" y="32" font-size="32" fill="#191919" font-weight="500">Rust</text><path d="M0,48 H726.0 Q730.0,48 730.0,52 V108 Q730.0,112 726.0,112 H0 Z" fill="#f47230"/><text x="746.0" y="80.0" dy="0.35em" font-size="38" font-weight="700" fill="#191919">11,942</text><text x="746.0" y="138" font-size="24" fill="#5c5c5c">16.3× PHP-FPM</text><text x="0" y="200" font-size="32" fill="#191919" font-weight="500">Go</text><path d="M0,216 H620.9196114553677 Q624.9196114553677,216 624.9196114553677,220 V276 Q624.9196114553677,280 620.9196114553677,280 H0 Z" fill="#00b894"/><text x="640.9196114553677" y="248.0" dy="0.35em" font-size="38" font-weight="700" fill="#191919">10,223</text><text x="640.9196114553677" y="306" font-size="24" fill="#5c5c5c">13.9× PHP-FPM</text><text x="0" y="368" font-size="32" fill="#191919" font-weight="500">PHP · Octane (FrankenPHP)</text><path d="M0,384 H235.1358231452018 Q239.1358231452018,384 239.1358231452018,388 V444 Q239.1358231452018,448 235.1358231452018,448 H0 Z" fill="#257de0"/><text x="255.1358231452018" y="416.0" dy="0.35em" font-size="38" font-weight="700" fill="#191919">3,912</text><text x="255.1358231452018" y="474" font-size="24" fill="#5c5c5c">5.3× PHP-FPM</text><text x="0" y="536" font-size="32" fill="#191919" font-weight="500">PHP · PHP-FPM</text><path d="M0,552 H40.86853123429911 Q44.86853123429911,552 44.86853123429911,556 V612 Q44.86853123429911,616 40.86853123429911,616 H0 Z" fill="#a3a3a3"/><text x="60.86853123429911" y="584.0" dy="0.35em" font-size="38" font-weight="700" fill="#191919">734</text></svg></div>
+
+<div class="foot"><b>github.com/mertbag96/laravel-url-shortener-benchmark</b><span>1 / 4</span></div>
+</div></body></html>

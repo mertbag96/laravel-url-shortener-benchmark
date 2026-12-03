@@ -38,6 +38,7 @@ Load tests for three identical URL shortener apps: [laravel-php-url-shortener](h
 - `run.sh` and `summarize.py` are the first, smaller benchmark (one run, two endpoints). Its results are in `results/*.json`, `results/results.csv` and `results/startup.csv`.
 - `results/matrix/` holds the raw oha JSON of every matrix run, and `results/setups.csv` the cold starts and sizes per setup.
 - `report/index.html` is the published results page.
+- `report/linkedin/` holds four 1080×1350 summary slides; `python3 -I report/linkedin/build.py` rebuilds them from `results/matrix.csv` with headless Chrome.
 - `templates/` and `db/` (not committed) hold the loaded databases.
 
 ## Rerunning
