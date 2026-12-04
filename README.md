@@ -30,6 +30,10 @@ Load tests for three identical URL shortener apps: [laravel-php-url-shortener](h
 
 `redirect` and `dashboard` are swept over 1, 10, 50, 100 and 200 connections; the rest run at 50. Each test runs 3 times for 10 seconds after a 3-second warm-up, from a fresh copy of the same database.
 
+## What limits the dashboard
+
+Dashboard requests carry no cookie, so each one starts a session, and both the Rust and Go apps store sessions in SQLite: one write per page view, and SQLite takes one write at a time. `limits.py` reruns their dashboard test with database sessions and with cookie sessions (no write), recording the CPU each app uses. With database sessions, Rust used about 2.5 of the 10 cores and Go about 4.5, and adding connections didn't help. With cookie sessions both roughly doubled their requests per second and used most of the machine. So the database-session ceiling is the session write, not CPU. The results page shows both, since real apps often write something on every request.
+
 ## Files
 
 - `dataset.py` writes the same 1,000 links and 100,000 clicks into an app's freshly migrated SQLite database, in that app's own timestamp format.
@@ -37,6 +41,7 @@ Load tests for three identical URL shortener apps: [laravel-php-url-shortener](h
 - `summarize_matrix.py` combines the repeats into `results/matrix.csv`: medians with the fastest and slowest run.
 - `run.sh` and `summarize.py` are the first, smaller benchmark (one run, two endpoints). Its results are in `results/*.json`, `results/results.csv` and `results/startup.csv`.
 - `results/matrix/` holds the raw oha JSON of every matrix run, and `results/setups.csv` the cold starts and sizes per setup.
+- `limits.py` and `summarize_limits.py` run the session test above and write `results/limits.csv`. `results/limits/` holds every run and a gzipped macOS `sample` profile of each app under load.
 - `report/index.html` is the published results page.
 - `report/linkedin/` holds four 1080×1350 summary slides; `python3 -I report/linkedin/build.py` rebuilds them from `results/matrix.csv` with headless Chrome.
 - `templates/` and `db/` (not committed) hold the loaded databases.

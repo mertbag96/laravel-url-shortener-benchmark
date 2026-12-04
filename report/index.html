@@ -129,6 +129,29 @@
         </div>
     </section>
 
+    <section class="bx-section" id="limits">
+        <h2>What limits the dashboard: SQLite session writes, not CPU</h2>
+        <p class="bx-note">Every dashboard request above carried no cookie, so it also started a session, and both apps store sessions in SQLite: one write per page view, and SQLite takes one write at a time. A follow-up run (December 4, 2026) repeated the Rust and Go dashboard test with database sessions, as above, and with cookie sessions, which write nothing, recording the CPU each app used. Solid lines are cookie sessions, dashed lines database sessions; median of 3 runs. With the write, Rust used about a quarter of the machine and Go about half; without it, both roughly doubled and used almost all 10 cores. Both numbers matter: real apps often write something on every request. This run's absolute numbers came out about 30% above the main run's, so compare database and cookie sessions within this section, not with the charts above.</p>
+        <div class="bx-pair">
+            <div class="bx-card" id="limits-rps-card">
+                <h3>Dashboard <code>/</code>: requests per second</h3>
+                <div class="bx-chart dash-skeleton" data-draw="limits" data-source="limits" data-metric="rps"></div>
+            </div>
+            <div class="bx-card" id="limits-cpu-card">
+                <h3>CPU used by the app, in cores (of 10)</h3>
+                <div class="bx-chart dash-skeleton" data-draw="limits" data-source="limits" data-metric="app_cores"></div>
+            </div>
+        </div>
+        <div class="bx-table-wrap">
+            <table class="bx-table" data-source="limits" data-row-key="setup,driver,connections">
+                <thead>
+                    <tr><th>App</th><th class="bx-left">Sessions</th><th>Connections</th><th>Req/s</th><th>Slowest</th><th>Fastest</th><th>p50 ms</th><th>App cores</th><th>oha cores</th><th>Machine busy %</th><th>Session rows/s</th></tr>
+                </thead>
+                <tbody data-draw="limits-table"></tbody>
+            </table>
+        </div>
+    </section>
+
     <section class="bx-section" id="setups">
         <h2>Setups, startup and size</h2>
         <div class="bx-table-wrap">
@@ -414,6 +437,70 @@
         svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'bx-val')
             .attr('x', (r) => x(+r.peak_memory_mb) + 6).attr('y', (r) => y(r.setup) + y.bandwidth() / 2).attr('dy', '0.35em')
             .text((r) => r.peak_memory_mb + ' MB');
+    });
+
+    const DRIVERS = { cookie: 'cookie sessions', database: 'database sessions' };
+
+    dash.draw('limits', (el) => {
+        const d = dash.data('limits');
+        if (window.bxPending(el, d.status)) return;
+        el.replaceChildren();
+        const metric = el.dataset.metric;
+        const conns = [...new Set(d.data.map((r) => +r.connections))].sort((a, b) => a - b);
+        const width = Math.max(280, el.clientWidth);
+        const height = 260;
+        const margin = { top: 12, right: 132, bottom: 30, left: 52 };
+        const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img')
+            .attr('aria-label', (metric === 'rps' ? 'Requests per second' : 'App CPU in cores') + ' by connection count, database vs cookie sessions');
+        const x = d3.scalePoint().domain(conns).range([margin.left, width - margin.right]).padding(0.3);
+        const cores = +d.data[0].cores;
+        const hi = metric === 'rps' ? d3.max(d.data, (r) => +r.rps_max) : cores;
+        const y = d3.scaleLinear().domain([0, hi]).nice().range([height - margin.bottom, margin.top]);
+        const fmt = metric === 'rps' ? fmtShort : (v) => String(v);
+        svg.append('g').attr('class', 'bx-grid').selectAll('line').data(y.ticks(5)).join('line')
+            .attr('x1', margin.left).attr('x2', width - margin.right).attr('y1', y).attr('y2', y);
+        svg.append('g').attr('class', 'bx-axis').attr('transform', `translate(${margin.left},0)`)
+            .call(d3.axisLeft(y).ticks(5).tickFormat(fmt).tickSizeOuter(0));
+        svg.append('g').attr('class', 'bx-axis').attr('transform', `translate(0,${height - margin.bottom})`)
+            .call(d3.axisBottom(x).tickFormat((c) => c + ' conn').tickSizeOuter(0));
+        const tip = window.bxTooltip(el);
+        const labels = [];
+        for (const setup of ['rust', 'go']) {
+            for (const driver of ['cookie', 'database']) {
+                const series = conns.map((c) => d.data.find((r) => r.setup === setup && r.driver === driver && +r.connections === c)).filter(Boolean);
+                const color = window.bxColor(setup);
+                const filled = driver === 'cookie';
+                svg.append('path').datum(series).attr('fill', 'none').style('stroke', color).attr('stroke-width', 2)
+                    .attr('stroke-dasharray', filled ? null : '5 4')
+                    .attr('d', d3.line().x((r) => x(+r.connections)).y((r) => y(+r[metric])));
+                svg.append('g').selectAll('circle').data(series).join('circle')
+                    .attr('cx', (r) => x(+r.connections)).attr('cy', (r) => y(+r[metric])).attr('r', 4)
+                    .style('fill', filled ? color : 'var(--color-panel)').style('stroke', color).attr('stroke-width', 2)
+                    .on('pointermove', (event, r) => tip.show(event, `${LABELS[setup]} · ${DRIVERS[driver]} · ${r.connections} conn`, [
+                        ['Req/s:', fmtInt(+r.rps)],
+                        ['App CPU:', r.app_cores + ' of ' + cores + ' cores'],
+                        ['Machine busy:', r.machine_busy_pct + '%'],
+                        ['Session rows/s:', fmtInt(+r.session_rows_per_s)],
+                    ]))
+                    .on('pointerleave', () => tip.hide());
+                const last = series[series.length - 1];
+                labels.push({ text: `${LABELS[setup]}, ${filled ? 'cookie' : 'database'}`, y: y(+last[metric]) });
+            }
+        }
+        // Direct labels at the line ends, nudged apart so they never overlap.
+        labels.sort((a, b) => a.y - b.y);
+        for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 14);
+        svg.append('g').selectAll('text').data(labels).join('text').attr('class', 'bx-val')
+            .attr('x', width - margin.right + 10).attr('y', (l) => l.y).attr('dy', '0.35em').text((l) => l.text);
+    });
+
+    dash.draw('limits-table', (el) => {
+        const d = dash.data('limits');
+        if (d.status !== 'ok') return el.replaceChildren();
+        window.bxFill(el, d.data, (r) => [
+            [LABELS[r.setup] || r.setup], [r.driver, 'bx-left'], [r.connections], [fmtInt(+r.rps)], [fmtInt(+r.rps_min)], [fmtInt(+r.rps_max)],
+            [r.p50_ms], [r.app_cores], [r.oha_cores], [r.machine_busy_pct], [fmtInt(+r.session_rows_per_s)],
+        ]);
     });
 
     dash.draw('ratio', (el) => {
